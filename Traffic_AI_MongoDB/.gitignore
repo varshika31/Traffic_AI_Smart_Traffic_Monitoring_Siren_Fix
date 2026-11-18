@@ -1,0 +1,65 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# Environment Variables
+.env
+.env.local
+
+# Databases
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# Large Uploaded Test Videos (keep directory, exclude bulky runtime files)
+uploads/*
+!uploads/.gitkeep
+!uploads/*.txt
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# VS Code user settings (preserve launch and settings templates)
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+
+# PyCharm / JetBrains
+.idea/
+
+# Zip Archives
+*.zip

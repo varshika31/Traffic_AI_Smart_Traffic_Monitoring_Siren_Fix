@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Smart Traffic Monitoring & Accident Prediction System</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Leaflet GIS Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="brand-wrapper">
+            <div class="brand-icon">🚦</div>
+            <div class="brand-text">
+                <h1>TRAFFIC-AI <span>// MONITORING & RISK PREDICTOR</span></h1>
+            </div>
+            <span class="brand-tag">YOLOv8 + RiskFusion v2</span>
+        </div>
+        <div class="header-meta">
+            <div class="live-badge">
+                <span class="pulse-dot"></span>
+                <span>AI VISION ENGINE ACTIVE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="app-nav">
+        <button class="nav-tab active" data-target="pane-dashboard">📺 Live Monitor & Dashboard</button>
+        <button class="nav-tab" data-target="pane-upload">📁 Video Feeds & Upload</button>
+        <button class="nav-tab" data-target="pane-predictor">⚡ Interactive Accident Predictor</button>
+        <button class="nav-tab" data-target="pane-routing">🛣️ Route Optimization & Detours</button>
+        <button class="nav-tab" data-target="pane-signals">🚦 Smart Signals & Congestion Forecast</button>
+        <button class="nav-tab" data-target="pane-analytics">📊 Traffic Analytics</button>
+        <button class="nav-tab" data-target="pane-map">🗺️ GIS Risk Map</button>
+        <button class="nav-tab" data-target="pane-history">📜 Incident Logs & History</button>
+        <button class="nav-tab" data-target="pane-docs">ℹ️ Development Phases & Architecture</button>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="app-container">
+
+        <!-- ========================================== -->
+        <!-- PANE 1: LIVE MONITOR & DASHBOARD           -->
+        <!-- ========================================== -->
+        <section id="pane-dashboard" class="tab-pane active">
+            <!-- Top KPI Cards -->
+            <div class="grid-4col" style="margin-bottom: 1.25rem;">
+                <!-- Total Vehicles -->
+                <div class="kpi-metric-card">
+                    <div class="kpi-icon-box kpi-icon-blue">🚘</div>
+                    <div>
+                        <div class="kpi-label">Vehicles in Frame</div>
+                        <div id="kpi-total-vehicles" class="kpi-value">0</div>
+                        <div class="kpi-subtext"><span id="kpi-unique-total">0</span> unique tracked</div>
+                    </div>
+                </div>
+
+                <!-- Traffic Density -->
+                <div class="kpi-metric-card">
+                    <div class="kpi-icon-box kpi-icon-amber">📊</div>
+                    <div>
+                        <div class="kpi-label">Traffic Density</div>
+                        <div id="kpi-density" class="kpi-value text-emerald">LOW</div>
+                        <div id="kpi-density-score" class="kpi-subtext">0% occupancy</div>
+                    </div>
+                </div>
+
+                <!-- Average Speed -->
+                <div class="kpi-metric-card">
+                    <div class="kpi-icon-box kpi-icon-cyan">⚡</div>
+                    <div>
+                        <div class="kpi-label">Est. Vehicle Speed</div>
+                        <div id="kpi-speed" class="kpi-value">0 km/h</div>
+                        <div class="kpi-subtext">Estimated via tracking calibration</div>
+                    </div>
+                </div>
+
+                <!-- Road Visibility -->
+                <div class="kpi-metric-card">
+                    <div class="kpi-icon-box kpi-icon-emerald">👁️</div>
+                    <div>
+                        <div class="kpi-label">Road Visibility</div>
+                        <div id="kpi-visibility" class="kpi-value">95%</div>
+                        <div id="kpi-visibility-label" class="kpi-subtext">Clear daylight</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Column Grid: Video Player + Accident Prediction Card -->
+            <div class="grid-2col">
+                <!-- Left: Video Surveillance Feed -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>📹 Real-Time Computer Vision Feed</span>
+                            <span class="badge-ai" style="margin-left: 8px;">YOLOv8n Vehicle Detection</span>
+                        </div>
+                        <span id="live-model-tag" class="brand-tag">Rule-Based Prototype</span>
+                    </div>
+
+                    <div class="video-wrapper">
+                        <img id="live-video-feed" class="video-player-img" src="/api/stream" alt="Live AI Traffic Feed">
+                    </div>
+
+                    <!-- Video Controls -->
+                    <div class="video-controls-bar">
+                        <div class="btn-group">
+                            <button id="btn-play-stream" class="btn btn-success">▶ Play / Resume</button>
+                            <button id="btn-pause-stream" class="btn btn-danger">⏸ Pause</button>
+                            <button id="btn-reset-stream" class="btn">🔄 Reset</button>
+                        </div>
+                        <div style="font-size:0.75rem; color:#94a3b8;">
+                            Vehicles: <b id="kpi-cars" style="color:#00d7ff;">0</b> Cars | 
+                            <b id="kpi-trucks" style="color:#ff0080;">0</b> Trucks | 
+                            <b id="kpi-buses" style="color:#00ff80;">0</b> Buses | 
+                            <b id="kpi-bikes" style="color:#ff8000;">0</b> Bikes
+                        </div>
+                    </div>
+
+                    <!-- Live Dynamic Environmental Adjustment Controls -->
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.6rem; text-transform: uppercase;">
+                            ⚙️ Adjust Environmental Parameters (Live Impact on Risk)
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Weather Condition</label>
+                                <select id="live-weather-select" class="form-select">
+                                    <option value="Clear">Clear</option>
+                                    <option value="Rain">Rain</option>
+                                    <option value="Fog">Fog</option>
+                                    <option value="Heavy rain">Heavy rain</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Road Surface</label>
+                                <select id="live-road-select" class="form-select">
+                                    <option value="Normal">Normal</option>
+                                    <option value="Wet">Wet</option>
+                                    <option value="Damaged">Damaged</option>
+                                    <option value="Potholes or other hazards">Potholes or other hazards</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Visibility Obstruction</label>
+                                <select id="live-vis-select" class="form-select">
+                                    <option value="Auto">Auto (CV Contrast)</option>
+                                    <option value="Clear">Clear</option>
+                                    <option value="Obstructed">Obstructed (Trees/Fog/Glare)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" style="justify-content: flex-end;">
+                                <label class="form-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                    <input type="checkbox" id="live-ml-toggle" style="accent-color: #06b6d4;">
+                                    <span>Enable ML Model</span>
+                                </label>
+                                <div style="font-size: 0.7rem; color: #64748b;">Toggle ML vs Rule-Based</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Accident Risk Prediction & Decision Panel -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>🚨 Accident Risk Prediction</span>
+                        </div>
+                        <span id="risk-level-badge" class="risk-level-badge">NO DATA</span>
+                    </div>
+
+                    <!-- Circular Risk Gauge -->
+                    <div class="risk-meter-container">
+                        <div class="gauge-circle-wrap">
+                            <svg class="gauge-svg" width="180" height="180" viewBox="0 0 180 180">
+                                <circle class="gauge-bg" cx="90" cy="90" r="70"></circle>
+                                <circle id="gauge-fill-path" class="gauge-fill" cx="90" cy="90" r="70"
+                                        stroke-dasharray="440" stroke-dashoffset="360"></circle>
+                            </svg>
+                            <div class="gauge-text-wrap">
+                                <div id="gauge-score-text" class="gauge-percentage">--</div>
+                                <div class="gauge-label">Traffic Risk Index</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Warning Banner -->
+                    <div class="alert-box">
+                        <div class="alert-title">
+                            <span>⚠️ Active Warning:</span>
+                        </div>
+                        <div id="live-warning-content" class="alert-content">
+                            Traffic flow is within the current prototype risk thresholds.
+                        </div>
+                        <div id="operator-notification" role="alert" aria-live="assertive" style="display:none; margin-top:0.7rem; padding:0.75rem; border:1px solid #ef4444; border-radius:8px; background:rgba(127,29,29,.22);">
+                            <strong id="operator-notification-title">HIGH-RISK TRAFFIC ALERT</strong>
+                            <div id="operator-notification-detail" style="margin-top:4px;"></div>
+                            <div id="operator-notification-action" style="margin-top:4px;"></div>
+                            <button id="operator-notification-ack" class="btn btn-sm" type="button" style="margin-top:6px;">Acknowledge alert</button>
+                        </div>
+                        <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.75rem; align-items:center;">
+                            <button id="btn-enable-siren" class="btn btn-sm" type="button">🔔 Enable & test siren</button>
+                            <button id="btn-mute-siren" class="btn btn-sm" type="button">🔇 Mute alarm</button>
+                            <span id="siren-state" role="status" style="font-size:.75rem;color:#94a3b8;">Sound disabled until enabled</span>
+                        </div>
+                    </div>
+
+                    <!-- Suggested Preventive Action -->
+                    <div class="rec-box">
+                        <div class="rec-title">
+                            <span>🛡️ Suggested Preventive Action:</span>
+                        </div>
+                        <div id="live-recommendation-content" class="rec-content">
+                            Maintain standard surveillance and monitor upstream highway speeds.
+                        </div>
+                    </div>
+
+                    <!-- Parameter Breakdown Bars -->
+                    <div style="margin-top: 1.25rem;">
+                        <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #94a3b8; margin-bottom: 0.5rem;">
+                            Contributing Parameter Weights & Scores
+                        </div>
+                        <div class="factor-bar-group">
+                            <!-- Density -->
+                            <div class="factor-item">
+                                <div class="factor-header">
+                                    <span>Traffic Density (25%)</span>
+                                    <span id="val-density">Low (+4%)</span>
+                                </div>
+                                <div class="factor-track">
+                                    <div id="bar-fill-density" class="factor-fill" style="width: 20%; background: #38bdf8;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Speed -->
+                            <div class="factor-item">
+                                <div class="factor-header">
+                                    <span>Vehicle Speed (25%)</span>
+                                    <span id="val-speed">N/A</span>
+                                </div>
+                                <div class="factor-track">
+                                    <div id="bar-fill-speed" class="factor-fill" style="width: 25%; background: #06b6d4;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Visibility -->
+                            <div class="factor-item">
+                                <div class="factor-header">
+                                    <span>Road Visibility (15%)</span>
+                                    <span id="val-visibility">95% (+1%)</span>
+                                </div>
+                                <div class="factor-track">
+                                    <div id="bar-fill-visibility" class="factor-fill" style="width: 10%; background: #10b981;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Weather -->
+                            <div class="factor-item">
+                                <div class="factor-header">
+                                    <span>Weather Condition (20%)</span>
+                                    <span id="val-weather">Clear (+2%)</span>
+                                </div>
+                                <div class="factor-track">
+                                    <div id="bar-fill-weather" class="factor-fill" style="width: 12%; background: #8b5cf6;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Road Condition -->
+                            <div class="factor-item">
+                                <div class="factor-header">
+                                    <span>Road Surface (15%)</span>
+                                    <span id="val-road">Normal (+2%)</span>
+                                </div>
+                                <div class="factor-track">
+                                    <div id="bar-fill-road" class="factor-fill" style="width: 12%; background: #f59e0b;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lower Charts: Density/Risk Timeline + Breakdown -->
+            <div class="grid-2col" style="margin-top: 1.25rem;">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📈 Real-Time Density & Accident Risk Timeline</div>
+                    </div>
+                    <div style="height: 240px; position: relative;">
+                        <canvas id="chart-density-timeline"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🍩 Vehicle Classification Breakdown</div>
+                    </div>
+                    <div style="height: 240px; position: relative;">
+                        <canvas id="chart-vehicle-breakdown"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE 2: VIDEO UPLOAD & SAMPLE FEEDS        -->
+        <!-- ========================================== -->
+        <section id="pane-upload" class="tab-pane">
+            <div class="card" style="margin-bottom: 1.25rem;">
+                <div class="form-group" style="margin-bottom: 0.5rem;">
+                    <label class="form-label" for="monitor-location-select">Configured monitoring location</label>
+                    <select id="monitor-location-select" class="form-select" disabled>
+                        <option value="">Loading configured locations…</option>
+                    </select>
+                </div>
+                <div id="monitor-location-status" style="font-size: 0.78rem; color: #94a3b8;">
+                    These locations are map references only. No physical camera or live feed is implied.
+                </div>
+            </div>
+            <div class="grid-2col">
+                <!-- Custom Upload Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📤 Upload Custom Traffic Video</div>
+                    </div>
+                    <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 1.25rem;">
+                        Upload traffic footage to associate its analysis with the selected configured location. This does not indicate that a camera is installed there. Supported formats: <b>MP4, AVI, MOV, WebM</b>.
+                    </p>
+
+                    <div id="video-drop-zone" style="border: 2px dashed #334155; border-radius: var(--radius-md); padding: 2.5rem; text-align: center; background: #0f172a; margin-bottom: 1rem; transition: all 0.2s ease;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🎬</div>
+                        <div style="font-weight: 600; color: #fff; margin-bottom: 0.5rem;">Drag & drop video here or click to browse</div>
+                        <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 1rem;">Supports up to 250MB (MP4, AVI, MOV, WebM)</div>
+                        <input type="file" id="custom-video-file" accept=".mp4,.avi,.mov,.webm" style="display: none;" onchange="uploadCustomVideo(this.files[0])">
+                        <button class="btn btn-primary" onclick="document.getElementById('custom-video-file').click()">
+                            Select Video File
+                        </button>
+                    </div>
+                    <div id="upload-status-text" style="font-size: 0.85rem; color: #38bdf8;"></div>
+                </div>
+
+                <!-- Preloaded Sample Feeds Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🚦 Instant Benchmark Sample Videos (1-Click Test)</div>
+                    </div>
+                    <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 1rem;">
+                        Select a pre-loaded traffic scenario to demonstrate computer vision vehicle detection, tracking, speed calculation, and risk prediction without waiting to download or upload large files:
+                    </p>
+                    <div id="sample-videos-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <!-- Dynamically filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE 3: INTERACTIVE ACCIDENT PREDICTOR     -->
+        <!-- ========================================== -->
+        <section id="pane-predictor" class="tab-pane">
+            <div class="calc-card">
+                <div class="card-header">
+                    <div>
+                        <h2 style="font-size: 1.25rem; font-weight: 700; color: #fff;">⚡ Interactive Accident Risk Simulation Lab</h2>
+                        <p style="font-size: 0.82rem; color: #94a3b8;">
+                            Simulate weather, visibility and road-condition inputs to inspect how they affect the prototype traffic-risk index.
+                        </p>
+                    </div>
+                    <span id="calc-model-type-tag" class="badge-proto">Rule-Based Expert Engine</span>
+                </div>
+
+                <!-- Preset Pills -->
+                <div style="margin-top: 1rem; margin-bottom: 0.5rem; font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase;">
+                    Quick Scenario Presets:
+                </div>
+                <div class="preset-pills">
+                    <button class="preset-pill active" data-preset="clear_highway">☀️ Clear Highway (Low Risk)</button>
+                    <button class="preset-pill" data-preset="storm_hydroplane">🌧️ Heavy Storm & Wet Highway (Hydroplaning Hazard)</button>
+                    <button class="preset-pill" data-preset="fog_blind">🌫️ Dense Fog Blind Curve (Sight Distance Hazard)</button>
+                    <button class="preset-pill" data-preset="pothole_traffic">⚠️ Damaged Potholes & Congestion (Evasive Swerving)</button>
+                </div>
+
+                <div class="grid-2col" style="margin-top: 1.25rem;">
+                    <!-- Left: Parameter Sliders & Selectors -->
+                    <div>
+                        <div class="form-grid">
+                            <!-- Parameter 1: Traffic Density -->
+                            <div class="form-group">
+                                <label class="form-label">Parameter 1: Traffic Density</label>
+                                <select id="calc-density-select" class="form-select">
+                                    <option value="Low">Low Traffic (Fluid)</option>
+                                    <option value="Medium" selected>Medium Traffic (Moderate)</option>
+                                    <option value="High">High Traffic (Congested)</option>
+                                </select>
+                            </div>
+
+                            <!-- Parameter 2: Vehicle Speed -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Parameter 2: Vehicle Speed
+                                    <span id="calc-speed-val" style="color: #06b6d4; font-weight: 700; float: right;">60 km/h</span>
+                                </label>
+                                <input type="range" id="calc-speed-slider" class="form-range" min="15" max="140" value="60" step="1">
+                                <span style="font-size: 0.68rem; color: #64748b;">(Estimated via tracking calibration)</span>
+                            </div>
+
+                            <!-- Parameter 3: Road Visibility -->
+                            <div class="form-group">
+                                <label class="form-label">Parameter 3: Road Visibility</label>
+                                <select id="calc-visibility-select" class="form-select">
+                                    <option value="Clear" selected>Clear Daylight (100% Sight Distance)</option>
+                                    <option value="Moderate">Moderate / Evening Glare (60%)</option>
+                                    <option value="Obstructed">Obstructed (Trees, Fog, Poor Lighting)</option>
+                                </select>
+                            </div>
+
+                            <!-- Parameter 4: Weather Conditions -->
+                            <div class="form-group">
+                                <label class="form-label">Parameter 4: Weather Conditions</label>
+                                <select id="calc-weather-select" class="form-select">
+                                    <option value="Clear" selected>Clear</option>
+                                    <option value="Rain">Rain</option>
+                                    <option value="Fog">Fog</option>
+                                    <option value="Heavy rain">Heavy rain</option>
+                                </select>
+                            </div>
+
+                            <!-- Parameter 5: Road Conditions -->
+                            <div class="form-group">
+                                <label class="form-label">Parameter 5: Road Surface Condition</label>
+                                <select id="calc-road-select" class="form-select">
+                                    <option value="Normal" selected>Normal</option>
+                                    <option value="Wet">Wet</option>
+                                    <option value="Damaged">Damaged</option>
+                                    <option value="Potholes or other hazards">Potholes or other hazards</option>
+                                </select>
+                            </div>
+
+                            <!-- Prediction Model Selection -->
+                            <div class="form-group" style="justify-content: flex-end;">
+                                <label class="form-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                    <input type="checkbox" id="calc-ml-toggle" style="accent-color: #06b6d4;">
+                                    <span>Use Trained ML Model</span>
+                                </label>
+                                <div style="font-size: 0.7rem; color: #64748b;">Decision Tree Regressor vs Rule-Based</div>
+                            </div>
+                        </div>
+
+                        <!-- Parameter Contribution Table -->
+                        <div style="margin-top: 1.5rem;">
+                            <div style="font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.5rem;">
+                                Parameter Risk Contribution Breakdown:
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Simulated Value</th>
+                                            <th>Base Weight</th>
+                                            <th>Risk Contribution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="calc-factors-table">
+                                        <!-- Dynamically filled -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Big Score Output, Radar, Warnings & Recommendations -->
+                    <div>
+                        <div style="background: #0f172a; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; text-align: center; margin-bottom: 1rem;">
+                            <div style="font-size: 0.8rem; text-transform: uppercase; color: #94a3b8; font-weight: 600;">Predicted Accident Risk Score</div>
+                            <div id="calc-score-display" style="font-size: 3.5rem; font-weight: 800; color: #fff; line-height: 1.1; margin: 6px 0;">
+                                48%
+                            </div>
+                            <span id="calc-level-badge" class="risk-level-badge">NO DATA</span>
+                        </div>
+
+                        <!-- Radar Chart -->
+                        <div style="height: 200px; position: relative; margin-bottom: 1rem;">
+                            <canvas id="chart-risk-radar"></canvas>
+                        </div>
+
+                        <!-- Warnings & Recommendations -->
+                        <div class="alert-box" style="margin-top: 0;">
+                            <div class="alert-title">⚠️ Identified Hazards:</div>
+                            <ul id="calc-warnings-list" style="padding-left: 1.2rem; font-size: 0.85rem; color: #cbd5e1;">
+                                <!-- Filled by JS -->
+                            </ul>
+                        </div>
+
+                        <div class="rec-box">
+                            <div class="rec-title">🛡️ Recommended Preventive Actions:</div>
+                            <ul id="calc-recommendations-list" style="padding-left: 1.2rem; font-size: 0.85rem; color: #cbd5e1;">
+                                <!-- Filled by JS -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE: ROUTE OPTIMIZATION & DETOURS         -->
+        <!-- ========================================== -->
+        <section id="pane-routing" class="tab-pane">
+            <div class="card" style="margin-bottom: 1.25rem;">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">🛣️ Global Route Planner & Balanced Recommendation</div>
+                        <div style="font-size: 0.78rem; color: #94a3b8;">
+                            Shows only actual road routes returned by OSRM. Estimated time is not live traffic. Balanced scoring uses available time and distance data; live congestion and route-specific accident risk are marked unavailable.
+                        </div>
+                    </div>
+                    <span class="badge-ai">Actual OSRM routes · estimated ETA</span>
+                </div>
+
+                <!-- Detour Alert Callout (Dynamic) -->
+                <div id="route-detour-banner" class="alert-box" style="display:none; margin-top: 0; margin-bottom: 1rem; border-color: #f59e0b; background: rgba(245,158,11,0.12);">
+                    <div class="alert-title" style="color: #fbbf24;">
+                        <span>↗ BALANCED ROUTE RECOMMENDATION:</span>
+                    </div>
+                    <div id="route-detour-text" class="alert-content"></div>
+                </div>
+
+                <!-- Origin & Destination Selectors -->
+                <div class="form-grid" style="margin-bottom: 1.25rem;">
+                    <div class="form-group">
+                        <label class="form-label">Trip Origin (City, Landmark, or Exact Address)</label>
+                        <input type="text" id="route-origin-custom" class="form-input" placeholder="Enter any city, address, station, landmark or coordinates" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Trip Destination (City, Landmark, or Exact Address)</label>
+                        <input type="text" id="route-destination-custom" class="form-input" placeholder="Enter any destination or latitude, longitude" value="">
+                    </div>
+
+                    <div class="form-group" style="justify-content: flex-end;">
+                        <button id="btn-optimize-route" class="btn btn-primary" onclick="computeRouteOptimization()">
+                            ⚡ Predict Between Destinations
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dual Route Comparison Cards -->
+                <div class="grid-2col">
+                    <!-- Fastest Route -->
+                    <div class="card" style="background: #0f172a; border-color: #0284c7;">
+                        <div class="card-header">
+                            <div class="card-title" style="color: #38bdf8;">⚡ Fastest Available Route</div>
+                            <span id="fastest-route-badge" class="risk-level-badge">NO ROUTE</span>
+                        </div>
+                        <div style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 4px;" id="fastest-time-text">-- min</div>
+                        <div style="font-size:0.72rem; color:#94a3b8; margin-bottom:0.5rem;">Estimated road-network route returned by OSRM.</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.75rem;">
+                            Distance: <b id="fastest-dist-text">-- km</b> | Route-specific risk: <b id="fastest-risk-text">Unavailable</b>
+                        </div>
+                        <div style="font-size: 0.78rem; color: #cbd5e1;"><b>Corridor Path:</b></div>
+                        <div id="fastest-path-text" style="font-size: 0.82rem; color: #38bdf8; margin-top: 4px; padding: 6px 10px; background: rgba(56,189,248,0.1); border-radius: 4px;">--</div>
+                    </div>
+
+                    <!-- Alternative Route -->
+                    <div class="card" style="background: #0f172a; border-color: #a78bfa;">
+                        <div class="card-header">
+                            <div class="card-title" style="color: #c4b5fd;">↗ Alternative Route</div>
+                            <span id="alternative-route-badge" class="risk-level-badge">NO ROUTE</span>
+                        </div>
+                        <div style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 4px;" id="alternative-time-text">-- min</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.75rem;">
+                            Distance: <b id="alternative-dist-text">-- km</b> | Route-specific risk: <b id="alternative-risk-text">Unavailable</b>
+                        </div>
+                        <div style="font-size: 0.78rem; color: #cbd5e1;"><b>Corridor Path:</b></div>
+                        <div id="alternative-path-text" style="font-size: 0.82rem; color: #c4b5fd; margin-top: 4px; padding: 6px 10px; background: rgba(167,139,250,0.1); border-radius: 4px;">--</div>
+                    </div>
+                </div>
+                <p style="font-size:0.76rem; color:#94a3b8; margin:0.75rem 0 0;">
+                    The route planner does not infer route-specific accident risk from a separate camera feed. Traffic and accident-risk data remain unavailable unless connected to verified sources.
+                </p>
+                <p id="route-risk-basis" style="font-size:0.76rem; color:#94a3b8; margin:0.45rem 0 0;"></p>
+                <div id="route-recommendation-summary" role="status" style="margin-top:.65rem;padding:.75rem;border:1px solid var(--border-color);border-radius:8px;color:#cbd5e1;font-size:.82rem;">Balanced route recommendation will appear here.</div>
+                <div id="route-comparison-list" style="margin-top:.65rem;"></div>
+                <div style="display:flex; align-items:center; gap:0.75rem; margin-top:1rem; flex-wrap:wrap;">
+                    <button id="btn-show-route-map" class="btn btn-primary" type="button">🗺️ View Fullscreen GIS Risk Map</button>
+                    <div id="route-prediction-status" role="status" aria-live="polite" style="font-size:0.8rem; color:#94a3b8;"></div>
+                </div>
+                <div id="route-candidate-picker" role="group" aria-live="polite" style="display:none; margin-top:.75rem; padding:.75rem; border:1px solid var(--border-color); border-radius:8px; background:rgba(15,23,42,.8);">
+                    <div id="route-candidate-heading" style="font-size:.82rem; font-weight:700; color:#fbbf24;"></div>
+                    <div id="route-candidate-options" style="display:grid; gap:.4rem; margin-top:.5rem;"></div>
+                    <button id="route-candidate-cancel" class="btn btn-sm" type="button" style="margin-top:.5rem;">Cancel route search</button>
+                </div>
+
+                <!-- Interactive Route Map Preview Directly on Route Tab -->
+                <div class="card" style="margin-top: 1.25rem; background: #0f172a; border-color: #0284c7;">
+                    <div class="card-header">
+                        <div class="card-title" style="color: #38bdf8;">🗺️ Interactive Route Geometry Map</div>
+                        <div style="font-size: 0.78rem; color: #94a3b8;">
+                            Cyan line: Direct corridor | Purple line: Alternate bypass | 📍A Origin | 🏁B Destination
+                        </div>
+                    </div>
+                    <div id="route-preview-map" style="height: 380px; width: 100%; border-radius: var(--radius-md); border: 1px solid var(--border-color);"></div>
+                </div>
+
+                <!-- Network Corridors Table -->
+                <div style="margin-top: 1.5rem;">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.5rem;">
+                        Live Corridor Speeds & Accident Hazard Status:
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Corridor</th>
+                                    <th>Length</th>
+                                    <th>Speed Limit</th>
+                                    <th>Live Speed</th>
+                                    <th>Congestion</th>
+                                    <th>Accident Risk</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corridors-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE: SMART SIGNALS & CONGESTION FORECAST  -->
+        <!-- ========================================== -->
+        <section id="pane-signals" class="tab-pane">
+            <!-- Congestion Forecast Horizons -->
+            <div class="card" style="margin-bottom: 1.25rem;">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">📈 Prototype Congestion Trend Estimate (Multi-Horizon)</div>
+                        <div style="font-size: 0.78rem; color: #94a3b8;">
+                            Uses current processed-video metrics to produce heuristic +15m, +30m and +60m scenario estimates; not a trained or city-wide forecast.
+                        </div>
+                    </div>
+                    <span class="badge-ai">Heuristic prototype estimate</span>
+                </div>
+
+                <div class="grid-3col" id="forecast-cards-container">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Adaptive Traffic Signal Management -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">🚦 Simulated Adaptive Signal Timing</div>
+                        <div style="font-size: 0.78rem; color: #94a3b8;">
+                            Demonstrates software-only phase timing recommendations from current video counts. No physical traffic signal controller is connected.
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="loadSignalsStatus()">🔄 Refresh Signals</button>
+                </div>
+
+                <div id="signals-grid-container" class="grid-3col" style="margin-top: 1rem;">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE 4: TRAFFIC ANALYTICS                  -->
+        <!-- ========================================== -->
+        <section id="pane-analytics" class="tab-pane">
+            <div class="grid-2col">
+                <div class="card">
+                    <div class="card-header"><div class="card-title">🕒 Recorded Vehicle Counts by Hour (UTC)</div></div>
+                    <div style="height:280px;position:relative;"><canvas id="chart-hourly-traffic"></canvas></div>
+                    <p id="analytics-summary-note" style="font-size:.75rem;color:#94a3b8;"></p>
+                    <div id="analytics-risk-summary" style="font-size:.78rem;color:#cbd5e1;"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title">📅 Daily Vehicle Counts (UTC)</div></div>
+                    <div style="height:280px;position:relative;"><canvas id="chart-daily-traffic"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">⚡ Current Estimated Average Vehicle Speed</div>
+                    </div>
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="chart-speed-trends"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📊 Accident Risk Matrix by Vehicle Density</div>
+                    </div>
+                    <div style="padding: 1rem 0; font-size: 0.85rem; color: #94a3b8; line-height: 1.6;">
+                        <p style="margin-bottom: 0.75rem;">
+                            The prototype computes a heuristic risk index from vehicle density, approximate speed, visibility, weather and road-condition inputs. It is not a calibrated accident probability:
+                        </p>
+                        <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; color: #cbd5e1;">
+                            <li><b style="color:#10b981;">Low:</b> At most 4 detected vehicles and less than 15% bounding-box occupancy.</li>
+                            <li><b style="color:#f59e0b;">Medium:</b> Intermediate vehicle count or occupancy according to the configured prototype thresholds.</li>
+                            <li><b style="color:#ef4444;">High:</b> Vehicle count exceeds the medium threshold and occupancy is not in the lower bands.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE 5: GIS RISK MAP                       -->
+        <!-- ========================================== -->
+        <section id="pane-map" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">🗺️ Geographic Information System (GIS) Road Network Risk Map</div>
+                        <div style="font-size: 0.78rem; color: #94a3b8;">
+                            Hyderabad markers are approximate OpenStreetMap locality/junction references, not surveyed camera positions. Route geometry comes from OSRM; no unverified accident hotspots or demo road lines are shown.
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; font-size: 0.75rem;">
+                        <span style="color: #10b981;">● Low index</span>
+                        <span style="color: #f59e0b;">● Medium index</span>
+                        <span style="color: #ef4444;">● High index</span>
+                    </div>
+                </div>
+                <!-- Balanced Route Planner Bar Directly on GIS Map -->
+                <div style="background: rgba(15, 23, 42, 0.9); padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <div style="font-size: 0.82rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+                        <span>🛣️ Plan Balanced Route:</span>
+                    </div>
+                    <input type="text" id="map-quick-origin" class="form-input" style="flex: 1; min-width: 140px; padding: 0.4rem 0.6rem; font-size: 0.82rem;" placeholder="Origin (e.g. Hyderabad)" value="">
+                    <span style="color: #64748b; font-weight: 700;">➔</span>
+                    <input type="text" id="map-quick-destination" class="form-input" style="flex: 1; min-width: 140px; padding: 0.4rem 0.6rem; font-size: 0.82rem;" placeholder="Destination or coordinates" value="">
+                    <button id="btn-map-quick-route" class="btn btn-primary btn-sm" onclick="triggerQuickMapRoute()" style="white-space: nowrap;">
+                        ⚡ Calculate & Plot On Map
+                    </button>
+                    <span id="map-route-quick-status" style="font-size: 0.75rem; color: #94a3b8; margin-left: 4px;"></span>
+                </div>
+
+                <div id="traffic-map"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE 6: INCIDENT LOGS & HISTORY            -->
+        <!-- ========================================== -->
+        <section id="pane-history" class="tab-pane">
+            <div class="card" style="margin-bottom: 1.25rem;">
+                <div class="card-header">
+                    <div class="card-title">🚨 Recent Hazard Alerts & Warnings Log</div>
+                    <button class="btn btn-sm" onclick="loadAlertsList()">🔄 Refresh</button>
+                </div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem;align-items:center;">
+                    <label for="alert-filter-level" style="font-size:.8rem;color:#94a3b8;">Risk level</label>
+                    <select id="alert-filter-level" class="form-input" style="max-width:170px;" onchange="loadAlertsList()">
+                        <option value="">All levels</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option>
+                    </select>
+                    <label for="alert-filter-status" style="font-size:.8rem;color:#94a3b8;">Status</label>
+                    <select id="alert-filter-status" class="form-input" style="max-width:170px;" onchange="loadAlertsList()">
+                        <option value="">All statuses</option><option>New</option><option>Acknowledged</option><option>Resolved</option>
+                    </select>
+                </div>
+                <div id="alerts-container"><!-- Populated dynamically --></div>
+            </div>
+
+            <div class="card" style="margin-bottom:1.25rem;">
+                <div class="card-header"><div class="card-title">🛣️ Recent Route Search History</div>
+                    <button class="btn btn-sm" type="button" onclick="loadRouteHistory()">🔄 Refresh</button></div>
+                <div class="table-responsive"><table class="data-table"><thead><tr><th>Requested At</th><th>Origin</th><th>Destination</th><th>Options</th><th>Recommended route</th></tr></thead>
+                    <tbody id="route-history-body"><tr><td colspan="5">No route searches loaded.</td></tr></tbody></table></div>
+            </div>
+            <div class="card" style="margin-bottom:1.25rem;">
+                <div class="card-header">
+                    <div class="card-title">📈 Traffic Reading History</div>
+                    <button class="btn btn-sm" type="button" onclick="loadTrafficHistory()">🔄 Apply filters</button>
+                </div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem;">
+                    <input id="traffic-history-location" class="form-input" placeholder="Filter location" style="max-width:190px;">
+                    <select id="traffic-history-risk" class="form-input" style="max-width:150px;"><option value="">All risk levels</option><option>Low Risk</option><option>Medium Risk</option><option>High Risk</option><option>Critical Risk</option></select>
+                    <input id="traffic-history-start" type="date" class="form-input" style="max-width:170px;">
+                    <input id="traffic-history-end" type="date" class="form-input" style="max-width:170px;">
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table"><thead><tr><th>Time</th><th>Location</th><th>Vehicles</th><th>Density</th><th>Risk</th><th>Avg Speed</th><th>Source</th></tr></thead>
+                    <tbody id="traffic-history-body"><tr><td colspan="7">Load traffic history to view records.</td></tr></tbody></table>
+                </div>
+                <div style="display:flex;gap:.75rem;align-items:center;margin-top:.75rem;">
+                    <button class="btn btn-sm" type="button" onclick="changeTrafficHistoryPage(-1)">Previous</button>
+                    <span id="traffic-history-page" style="font-size:.8rem;color:#94a3b8;">Page 1</span>
+                    <button class="btn btn-sm" type="button" onclick="changeTrafficHistoryPage(1)">Next</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📜 Historical Surveillance & Analysis Sessions</div>
+                    <button class="btn btn-sm" onclick="loadHistorySessions()">🔄 Refresh</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Session ID</th>
+                                <th>Video File</th>
+                                <th>Location</th>
+                                <th>Recorded At</th>
+                                <th>Total Vehicles</th>
+                                <th>Avg Density</th>
+                                <th>Peak Risk</th>
+                                <th>Telemetry Export</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANE 7: SYSTEM ARCHITECTURE & AI DOCS     -->
+        <!-- ========================================== -->
+        <section id="pane-docs" class="tab-pane">
+            <div class="card" style="line-height: 1.7; font-size: 0.9rem;">
+                <div class="card-header">
+                    <div class="card-title">ℹ️ Product 36: Development Phases & Architecture</div>
+                </div>
+
+                <!-- 6 Phases Implementation Matrix -->
+                <div class="callout" style="border-left: 4px solid var(--accent-cyan);">
+                    <div class="callout-header">
+                        <span>📋 Product 36: Full Development Lifecycle Implementation Matrix</span>
+                    </div>
+                    <table class="data-table" style="margin-top: 0.75rem;">
+                        <thead>
+                            <tr>
+                                <th>Development Phase</th>
+                                <th>Objective</th>
+                                <th>Implemented System Components</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><b>Phase 1: Requirement Analysis</b></td><td>Define roles, functions, limits and acceptance evidence.</td><td>Requirements and traceability documentation; local operator workflow and admin API-key role controls.</td><td><span class="badge-ai">Documented / prototype</span></td></tr>
+                            <tr><td><b>Phase 2: Traffic Database Design</b></td><td>Persist sessions, readings, detections, routes and alerts.</td><td>MongoDB collections, indexes, time-series summaries, pagination, alert lifecycle and route history.</td><td><span class="badge-ai">Implemented; verify with local MongoDB</span></td></tr>
+                            <tr><td><b>Phase 3: Traffic Prediction Engine</b></td><td>Detect vehicles and estimate congestion/risk.</td><td>YOLOv8 + OpenCV + centroid tracker + heuristic density/risk score; synthetic Decision Tree option.</td><td><span class="badge-ai">Prototype; calibration/data needed</span></td></tr>
+                            <tr><td><b>Phase 4: Dashboard & Web Application</b></td><td>Show monitoring, analytics and operator alerts.</td><td>Existing Flask dashboard, video stream, telemetry charts, filters, alert acknowledge/resolve and opt-in siren.</td><td><span class="badge-ai">Implemented; browser/device test needed</span></td></tr>
+                            <tr><td><b>Phase 5: Map/API Integration & Security</b></td><td>Search global locations and compare actual routes.</td><td>Nominatim candidate search, OSRM road geometry, Leaflet map, configurable API keys, local demo access and rate limiting.</td><td><span class="badge-ai">External services / production hardening needed</span></td></tr>
+                            <tr><td><b>Phase 6: Testing & Deployment</b></td><td>Verify correctness and document setup.</td><td>Pytest unit tests and setup/deployment guides; full MongoDB, YOLO video and external API integration tests require local execution.</td><td><span class="badge-ai">Tests included; results pending local run</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="callout">
+                    <div class="callout-header">
+                        <span>🤖 Real AI vs Prototype Simulation Features</span>
+                    </div>
+                    <p>In accordance with project specifications, here is an explicit, transparent disclosure of the algorithms powering each component:</p>
+                    <table class="data-table" style="margin-top: 0.75rem;">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Implementation Type</th>
+                                <th>Technology / Formula</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Vehicle Detection & Counting</b></td>
+                                <td><span class="badge-ai">Real AI Computer Vision</span></td>
+                                <td>Ultralytics YOLOv8n deep convolutional neural network trained on COCO dataset (Cars, Trucks, Buses, Motorcycles, Bicycles).</td>
+                            </tr>
+                            <tr>
+                                <td><b>Vehicle Tracking & Speed Estimation</b></td>
+                                <td><span class="badge-ai">Computer Vision Algorithm</span></td>
+                                <td>Centroid Euclidean distance tracking across frames with metric camera calibration: <code>speed = (disp_px * meters_per_pixel) / dt * 3.6</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><b>Road Visibility Detection</b></td>
+                                <td><span class="badge-ai">Computer Vision Algorithm</span></td>
+                                <td>OpenCV Laplacian blur variance and mean luminance analysis, with manual user override capability.</td>
+                            </tr>
+                            <tr>
+                                <td><b>Accident Risk Engine (Baseline)</b></td>
+                                <td><span class="badge-proto">Calibrated Prototype Expert System</span></td>
+                                <td>Rule-based physics engine with compound hazard multipliers (e.g. wet road + high speed = hydroplaning coefficient).</td>
+                            </tr>
+                            <tr>
+                                <td><b>Accident Risk Engine (ML Option)</b></td>
+                                <td><span class="badge-ai">Trained Machine Learning Model</span></td>
+                                <td>Optional Decision Tree demonstration trained on synthetic examples derived from the rule-based score; not independently validated against real accident labels.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="callout" style="margin-top: 1rem;">
+                    <div class="callout-header">
+                        <span>📐 Accident Risk Formula & Weights</span>
+                    </div>
+                    <p>
+                        The baseline prototype accident risk score is evaluated as:
+                    </p>
+                    <pre style="background: #0f172a; padding: 0.75rem; border-radius: 6px; color: #38bdf8; font-family: monospace; margin: 0.5rem 0;">
+Base_Risk = (0.25 * Density_Score) + (0.25 * Speed_Score) + (0.15 * Visibility_Risk) 
+            + (0.20 * Weather_Risk) + (0.15 * Road_Surface_Risk)
+
+Final_Risk = Base_Risk * Compound_Multiplier (Hydroplaning / Sight Distance / Hazard Swerve)
+                    </pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Scripts -->
+    <script src="/static/js/dashboard.js?v=hyderabad-locations-v1"></script>
+    <script src="/static/js/predictor.js"></script>
+    <script src="/static/js/map.js"></script>
+
+</body>
+</html>
